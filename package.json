@@ -11,15 +11,15 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@astrojs/svelte": "^9.1.2",
+    "@astrojs/svelte": "^9.1.6",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
-    "astro": "^7.4.2",
-    "svelte": "^5.57.3"
+    "astro": "^7.4.13",
+    "svelte": "^5.59.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.6",
     "typescript": "^6.0.3"
   }
 }
