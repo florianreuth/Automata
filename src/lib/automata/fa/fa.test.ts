@@ -6,8 +6,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addTrapState, minimizeDfa, removeLambdaTransitions, toDfa } from "./convert.ts";
-import { definitionToLatex, definitionToText } from "./definition-export.ts";
-import { formalDefinition, transitionSignature } from "./definition.ts";
+import { definitionToLatex, definitionToText } from "../definition-export.ts";
+import { formalDefinition } from "./definition.ts";
 import { faExamples } from "./examples.ts";
 import { layeredLayout } from "../../graph/layout.ts";
 import { createFiniteAutomaton, isComplete, isDeterministic, parseSymbols, unreachableStates } from "./model.ts";
@@ -126,10 +126,11 @@ describe("minimizeDfa", () => {
 describe("formalDefinition", () => {
     it("matches the textbook layout", () => {
         const definition = formalDefinition(example("signed-binary"));
-        assert.deepEqual(definition.states, ["q0", "q1", "q2", "q3", "q4"]);
-        assert.deepEqual(definition.alphabet, ["-", "0", "1"]);
-        assert.deepEqual(definition.finals, ["q1", "q3"]);
-        assert.equal(transitionSignature(definition), "δ: Q × Σ → Q");
+        assert.deepEqual(
+            definition.sets.map((set) => set.items),
+            [["q0", "q1", "q2", "q3", "q4"], ["-", "0", "1"], ["q1", "q3"]],
+        );
+        assert.equal(definition.tables[0].signature, "δ: Q × Σ → Q");
         const text = definitionToText(definition);
         assert.match(text, /^Beispiel: Endlicher Automat zur Erkennung von Binärzahlen mit Vorzeichen\n\nA = \(Q, Σ, δ, q0, F\)\n/);
         assert.match(text, /Q = \{q0, q1, q2, q3, q4\} {4}Σ = \{-, 0, 1\} {4}F = \{q1, q3\} {4}δ ist dargestellt durch/);
@@ -138,8 +139,8 @@ describe("formalDefinition", () => {
 
     it("uses sets and λ for nondeterministic automata", () => {
         const definition = formalDefinition(example("lambda-ab"));
-        assert.equal(transitionSignature(definition), "δ: Q × (Σ ∪ {λ}) → 𝒫(Q)");
-        assert.deepEqual(definition.columns, ["a", "b", ""]);
+        assert.equal(definition.tables[0].signature, "δ: Q × (Σ ∪ {λ}) → 𝒫(Q)");
+        assert.deepEqual(definition.tables[0].columns, ["a", "b", "λ"]);
         assert.match(definitionToText(definition), /→\*q0 │ \{q0\} │ ∅ +│ \{q1\}/);
     });
 });

@@ -9,13 +9,14 @@
     import { displaySymbol, type FiniteAutomaton } from "../../lib/automata/fa/model.ts";
     import { blockedStep, missingTransitions, simulate, stepTransitions } from "../../lib/automata/fa/simulate.ts";
     import { formatSet, naturalCompare } from "../../lib/automata/machine.ts";
+    import type { Highlight } from "../../lib/editor/graph-editor.ts";
     import { edgeKey } from "../../lib/graph/edges.ts";
     import { tooltip } from "../../lib/ui/tooltip.ts";
 
     interface Props {
         fa: FiniteAutomaton;
         /** Receives the states and edge keys to highlight, or null when no simulation is running. */
-        onhighlight: (highlight: { states: ReadonlySet<string>; edges: ReadonlySet<string> } | null) => void;
+        onhighlight: (highlight: Highlight | null) => void;
         onaddtrap: () => void;
     }
 

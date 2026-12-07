@@ -5,10 +5,12 @@
   Copyright (c) 2026 Florian Reuth <git@florianreuth.de>
 -->
 
-<script lang="ts">
-    import { formalDefinition } from "../../lib/automata/fa/definition.ts";
-    import { definitionToLatex, definitionToMarkdown, definitionToText } from "../../lib/automata/fa/definition-export.ts";
-    import type { FaEditor } from "../../lib/editor/fa-editor.svelte.ts";
+<script lang="ts" generics="T extends Edge, M extends Machine<T>">
+    import { untrack } from "svelte";
+    import type { FormalDefinition } from "../../lib/automata/definition.ts";
+    import { definitionToLatex, definitionToMarkdown, definitionToText } from "../../lib/automata/definition-export.ts";
+    import type { Edge, Machine } from "../../lib/automata/machine.ts";
+    import type { MachineEditor } from "../../lib/editor/machine-editor.svelte.ts";
     import { renderMachineSvg } from "../../lib/graph/svg.ts";
     import { downloadDocument, printHtml, svgToPng } from "../../lib/io/files.ts";
     import { measureText } from "../../lib/ui/measure.ts";
@@ -16,18 +18,23 @@
     import DefinitionSheet, { PRINT_CSS } from "./DefinitionSheet.svelte";
 
     interface Props {
-        editor: FaEditor;
+        editor: MachineEditor<T, M>;
+        /** Builds the definition of the machine under the given identifier. */
+        define: (machine: M, name: string) => FormalDefinition;
+        /** Identifier proposed for the machine, e.g. A or M. */
+        defaultName: string;
         onnotify: (message: string) => void;
     }
 
-    let { editor, onnotify }: Props = $props();
+    let { editor, define, defaultName, onnotify }: Props = $props();
 
     let dialog: HTMLDialogElement | undefined = $state();
     let sheet: ReturnType<typeof DefinitionSheet> | undefined = $state();
-    let name = $state("A");
+    let name = $state(untrack(() => defaultName));
     let representation = $state<"table" | "graph" | "both">("table");
 
-    const definition = $derived(formalDefinition(editor.machine, name.trim() || "A"));
+    const definition = $derived(define(editor.machine, name.trim() || defaultName));
+    const functions = $derived(definition.tables.map((table) => table.name).join(" und "));
     const svg = $derived(renderMachineSvg(editor.machine, (group) => editor.edgeLabel(group), measureText));
 
     export function open(): void {
@@ -68,14 +75,14 @@
             <input bind:value={name} maxlength="8"/>
         </label>
         <fieldset class="segmented">
-            <legend>δ darstellen als</legend>
+            <legend>{functions} darstellen als</legend>
             <label><input type="radio" bind:group={representation} value="table"/>Tabelle</label>
             <label><input type="radio" bind:group={representation} value="graph"/>Graph</label>
             <label><input type="radio" bind:group={representation} value="both"/>Beides</label>
         </fieldset>
     </div>
 
-    <DefinitionSheet bind:this={sheet} {definition} showTable={representation !== "graph"} svg={representation === "table" ? null : svg}/>
+    <DefinitionSheet bind:this={sheet} {definition} showTables={representation !== "graph"} svg={representation === "table" ? null : svg}/>
 
     <footer>
         <button class="button" onclick={() => copy(definitionToText(definition), "Text")}>Text kopieren</button>

@@ -48,9 +48,11 @@
         <button role="menuitemcheckbox" aria-checked={state.initial} onclick={() => run(() => editor.toggleInitial(target.id))}>
             <span class="check">{state.initial ? "✓" : ""}</span>Startzustand
         </button>
-        <button role="menuitemcheckbox" aria-checked={state.final} onclick={() => run(() => editor.toggleFinal(target.id))}>
-            <span class="check">{state.final ? "✓" : ""}</span>Endzustand
-        </button>
+        {#if editor.toggleFinal}
+            <button role="menuitemcheckbox" aria-checked={state.final} onclick={() => run(() => editor.toggleFinal?.(target.id))}>
+                <span class="check">{state.final ? "✓" : ""}</span>Endzustand
+            </button>
+        {/if}
         <hr>
         <button role="menuitem" onclick={() => run(() => onrename(target.id))}><span class="check"></span>Umbenennen</button>
         <button role="menuitem" onclick={() => run(() => onedit(target.id, target.id))}><span class="check"></span>Schleife bearbeiten</button>

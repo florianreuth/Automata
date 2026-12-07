@@ -23,18 +23,18 @@
 </script>
 
 <script lang="ts">
-    import { formatCell, type FormalDefinition, transitionSignature } from "../../lib/automata/fa/definition.ts";
-    import { displaySymbol } from "../../lib/automata/fa/model.ts";
+    import type { DefinitionCell, DefinitionSet, FormalDefinition } from "../../lib/automata/definition.ts";
+    import { formatCell, tablesCaption } from "../../lib/automata/definition.ts";
     import { formatSet } from "../../lib/automata/machine.ts";
 
     interface Props {
         definition: FormalDefinition;
-        showTable: boolean;
+        showTables: boolean;
         /** Standalone SVG of the diagram, shown if set. */
         svg: string | null;
     }
 
-    let { definition, showTable, svg }: Props = $props();
+    let { definition, showTables, svg }: Props = $props();
 
     let sheet: HTMLElement | undefined = $state();
 
@@ -53,53 +53,59 @@
     {#if values.length === 0}∅{:else}{"{"}{#each values as value, i (value)}{i > 0 ? ", " : ""}{@render stateName(value)}{/each}{"}"}{/if}
 {/snippet}
 
+{#snippet setValue(set: DefinitionSet)}
+    {#if set.states}{@render stateSet(set.items)}{:else}{formatSet(set.items)}{/if}
+{/snippet}
+
+{#snippet cellValue(cell: DefinitionCell)}
+    {#if cell.kind === "state"}{@render stateName(cell.name)}{:else if cell.kind === "set"}{@render stateSet(cell.names)}{:else}{formatCell(cell)}{/if}
+{/snippet}
+
 <article class="document" bind:this={sheet}>
     {#if definition.title.trim()}
         <p class="doc-title">{definition.title}</p>
     {/if}
-    <p>{definition.name} = (Q, Σ, δ, {#if definition.initial}{@render stateName(definition.initial)}{:else}q<sub>0</sub>{/if}, F)</p>
+    <p>
+        {definition.name} = ({definition.tuple.before.join(", ")}, {#if definition.initial}{@render stateName(definition.initial)}{:else}q<sub>0</sub>{/if}{#each definition.tuple.after as component (component)}, {component}{/each})
+    </p>
     <p class="sets">
-        <span>Q = {@render stateSet(definition.states)}</span>
-        <span>Σ = {formatSet(definition.alphabet)}</span>
-        <span>F = {@render stateSet(definition.finals)}</span>
-        <span>δ ist dargestellt durch{showTable && svg ? " Tabelle und Graph" : ""}</span>
+        {#each definition.sets as set (set.name)}
+            <span>{set.name} = {@render setValue(set)}</span>
+        {/each}
+        <span>{tablesCaption(definition)}{showTables && svg ? " Tabelle und Graph" : ""}</span>
     </p>
 
-    {#if showTable && definition.rows.length > 0}
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">δ</th>
-                    {#each definition.columns as symbol (symbol)}
-                        <th scope="col">{displaySymbol(symbol)}</th>
-                    {/each}
-                </tr>
-            </thead>
-            <tbody>
-                {#each definition.rows as row (row.state)}
+    {#if showTables && definition.tables[0]?.rows.length}
+        {#each definition.tables as table (table.name)}
+            <table>
+                <thead>
                     <tr>
-                        <th scope="row">{row.initial ? "→ " : ""}{row.final ? "*" : ""}{@render stateName(row.state)}</th>
-                        {#each row.cells as cell, i (i)}
-                            <td>
-                                {#if definition.deterministic}
-                                    {#if cell.length > 0}{@render stateName(cell[0])}{:else}{formatCell(definition, cell)}{/if}
-                                {:else}
-                                    {@render stateSet(cell)}
-                                {/if}
-                            </td>
+                        <th scope="col">{table.name}</th>
+                        {#each table.columns as symbol (symbol)}
+                            <th scope="col">{symbol}</th>
                         {/each}
                     </tr>
-                {/each}
-            </tbody>
-        </table>
-        <p class="legend">→ Startzustand, * Endzustand</p>
+                </thead>
+                <tbody>
+                    {#each table.rows as row (row.state)}
+                        <tr>
+                            <th scope="row">{row.initial ? "→ " : ""}{row.final ? "*" : ""}{@render stateName(row.state)}</th>
+                            {#each row.cells as cell, i (i)}
+                                <td>{@render cellValue(cell)}</td>
+                            {/each}
+                        </tr>
+                    {/each}
+                </tbody>
+            </table>
+        {/each}
+        <p class="legend">{definition.legend}</p>
     {/if}
 
     {#if svg}
         <figure>{@html svg}</figure>
     {/if}
 
-    <p class="signature">{transitionSignature(definition)}</p>
+    <p class="signature">{definition.tables.map((table) => table.signature).join(", ")}</p>
 </article>
 
 <style>

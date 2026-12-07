@@ -7,9 +7,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { faExamples } from "../automata/fa/examples.ts";
 import { escapeMarkup } from "../markup.ts";
-import { faFromJson, faToJson } from "./document.ts";
+import { mealyExamples } from "../automata/mealy/examples.ts";
+import { faFromJson, faToJson, mealyFromJson, mealyToJson } from "./document.ts";
 import { faFromFile } from "./import.ts";
-import { faToJff } from "./jff.ts";
+import { faToJff, mealyToJff } from "./jff.ts";
 
 const example = (id: string) => faExamples.find((e) => e.id === id)!.create();
 
@@ -45,6 +46,27 @@ describe("JSON documents", () => {
     });
 });
 
+describe("Mealy documents", () => {
+    it("round-trip a Mealy machine", () => {
+        const machine = mealyExamples[0].create();
+        assert.deepEqual(mealyFromJson(mealyToJson(machine)), machine);
+    });
+
+    it("reject other machines and broken transitions", () => {
+        const valid = JSON.parse(mealyToJson(mealyExamples[0].create()));
+        const withoutOutput = { ...valid, machine: { ...valid.machine, transitions: valid.machine.transitions.map(({ output: _, ...t }: Record<string, unknown>) => t) } };
+        assert.throws(() => mealyFromJson(faToJson(example("ends-with-01"))), /keinen Mealy-Automaten/);
+        assert.throws(() => faFromJson(mealyToJson(mealyExamples[0].create())), /keinen endlichen Automaten/);
+        assert.throws(() => mealyFromJson(JSON.stringify(withoutOutput)), /fehlerhafte Zustände oder Übergänge/);
+    });
+
+    it("drop final flags", () => {
+        const machine = mealyExamples[0].create();
+        machine.states[0].final = true;
+        assert.ok(mealyFromJson(mealyToJson(machine)).states.every((state) => !state.final));
+    });
+});
+
 describe("faToJff", () => {
     it("writes λ as an empty read and escapes names", () => {
         const fa = example("lambda-ab");
@@ -53,6 +75,17 @@ describe("faToJff", () => {
         assert.match(jff, /<read\/>/);
         assert.match(jff, /name="&#60;q0&#62;"/);
         assert.equal(jff.match(/<transition>/g)?.length, fa.transitions.length);
+    });
+});
+
+describe("mealyToJff", () => {
+    it("writes the output as transout", () => {
+        const machine = mealyExamples[0].create();
+        const jff = mealyToJff(machine);
+        assert.match(jff, /<type>mealy<\/type>/);
+        assert.match(jff, /<read>1€<\/read>\n\t+<transout>1€ back. Now go!<\/transout>/);
+        assert.equal(jff.match(/<transout>/g)?.length, machine.transitions.length);
+        assert.doesNotMatch(jff, /<final\/>/);
     });
 });
 

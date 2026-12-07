@@ -8,9 +8,15 @@ import type { EdgeGroup } from "../graph/edges.ts";
 
 export type Tool = "select" | "state" | "transition" | "delete";
 
+/** States and edge keys (see edgeKey) highlighted by a running simulation. */
+export interface Highlight {
+    states: ReadonlySet<string>;
+    edges: ReadonlySet<string>;
+}
+
 export type Selection = { kind: "state"; id: string } | { kind: "edge"; from: string; to: string } | null;
 
-/** Contract between the generic graph canvas and a machine specific editor (FA today, PDA/TM later). */
+/** Contract between the generic graph canvas and a machine specific editor (FA and Mealy today, PDA/TM later). */
 export interface GraphEditor<T extends Edge = Edge> {
     readonly machine: Machine<T>;
     tool: Tool;
@@ -29,7 +35,8 @@ export interface GraphEditor<T extends Edge = Edge> {
     renameState(id: string, name: string): string | null;
 
     toggleInitial(id: string): void;
-    toggleFinal(id: string): void;
+    /** Absent for machines without final states, such as Mealy machines. */
+    toggleFinal?(id: string): void;
     clearLabel(id: string): void;
     deleteState(id: string): void;
     deleteEdge(from: string, to: string): void;

@@ -19,6 +19,12 @@ export const modules: Module[] = [
         href: "/endlicher-automat",
     },
     {
+        id: "mealy",
+        title: "Mealy-Automaten",
+        description: "Traduktoren mit Ausgabefunktion zeichnen, Eingabewörter Schritt für Schritt übersetzen und δ und g als Tabellen ansehen.",
+        href: "/mealy-automat",
+    },
+    {
         id: "pda",
         title: "Kellerautomaten",
         description: "Nichtdeterministische Kellerautomaten mit Akzeptanz über Endzustand oder leeren Keller.",

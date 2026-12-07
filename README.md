@@ -11,6 +11,9 @@ Built with [Astro](https://astro.build), [Svelte](https://svelte.dev) and TypeSc
   simulation and batch tests, analysis, trap state completion, λ-transition removal, NFA → DFA, minimization, conversion
   to regular expression and right-linear grammar, formal definition export (text, Markdown, LaTeX, SVG, PNG, PDF), JSON
   and JFLAP `.jff` import/export.
+- **Mealy machines** (transducers): graph editor with `input/output` edges, step-by-step translation with input and
+  output tape, batch translation, formal definition with δ and g as tables (same exports as for finite automata), JSON
+  and JFLAP `.jff` import/export.
 - **Regular expressions**: batch tests and conversion to an λ-NFA (Thompson construction).
 - **Grammars**: Chomsky classification, Chomsky normal form, CYK, FIRST/FOLLOW sets, LL(1) parsing with derivation tree
   and regular grammar → NFA.
