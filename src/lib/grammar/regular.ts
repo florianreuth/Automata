@@ -1,7 +1,7 @@
 // This project is licensed under the MIT License.
 // See the LICENSE file in the project root for details.
 //
-// Copyright (c) 2026 Florian Reuth <git@florianreuth.de>
+// Copyright (c) 2026-2027 Florian Reuth <git@florianreuth.de>
 
 import { compareSymbols, type FaTransition, type FiniteAutomaton, requireInitialState, unreachableStates } from "../automata/fa/model.ts";
 import { createId, naturalCompare, nextStateName, type StateNode } from "../automata/machine.ts";

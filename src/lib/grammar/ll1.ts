@@ -1,7 +1,7 @@
 // This project is licensed under the MIT License.
 // See the LICENSE file in the project root for details.
 //
-// Copyright (c) 2026 Florian Reuth <git@florianreuth.de>
+// Copyright (c) 2026-2027 Florian Reuth <git@florianreuth.de>
 
 import { END_MARKER, formatProduction, type Grammar, isContextFree, isNonterminal, nonterminalsOf, type Production, terminalsOf } from "./grammar.ts";
 import type { ParseTree } from "./tree.ts";

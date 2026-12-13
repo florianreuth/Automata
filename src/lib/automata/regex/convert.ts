@@ -1,7 +1,7 @@
 // This project is licensed under the MIT License.
 // See the LICENSE file in the project root for details.
 //
-// Copyright (c) 2026 Florian Reuth <git@florianreuth.de>
+// Copyright (c) 2026-2027 Florian Reuth <git@florianreuth.de>
 
 import { applyLayout } from "../../graph/layout.ts";
 import { createId, naturalCompare, type StateNode } from "../machine.ts";
